@@ -1,44 +1,71 @@
-import tester.*;
+import tester.Tester;
 
-class CakeRecipe {
-  
+// Assignment 4 - Problem 2
+// Korandla Nihaal
+// nihaalrk
+// Liu Changzong
+// changzongliu
+
+//contains the ingredients for a cake recipe
+public class CakeRecipe {
+
   double flour;
   double sugar;
   double eggs;
   double butter;
   double milk;
-  
-  CakeRecipe(double flour, double sugar, double eggs, double butter) {
-    this.flour = this.validNumber1(flour, sugar, "Flour");
-    this.sugar = this.validNumber1(sugar, flour, "Sugar");
-    this.eggs = this.validNumber1(eggs, butter, "Eggs");
-    this.butter = this.validNumber1(butter, eggs, "Butter");
-  }
-  
-  CakeRecipe(double flour, double eggs, double milk) {
-    this.flour = this.validNumber2(flour, eggs, milk, "Flour");
-    this.eggs = this.validNumber2(flour, eggs, milk, "Eggs");
-    this.milk = this.validNumber2(flour, eggs, milk, "Milk");
-  }
-  
 
-  
-  double validNumber1(double a, double b, String type) {
-    if ((a == b)) {
-      return a;
+  CakeRecipe(double flour, double sugar, double eggs, double butter, double milk) {
+    if (flour == sugar && eggs == butter && (eggs + milk) == sugar) {
+      this.flour = flour;
+      this.sugar = sugar;
+      this.eggs = eggs;
+      this.butter = butter;
+      this.milk = milk;
     }
     else {
-      throw new IllegalArgumentException("Invalid " + type + ": " + Double.toString(a));
+      throw new IllegalArgumentException("Not a perfect cake recipe");
     }
   }
-  
-  
-  double validNumber2(double f, double e, double m, String type) {
-    if ((e + m) == f) {
-      return m;
-    }
-    else {
-      throw new IllegalArgumentException("Bad combo:");
-    }
+
+  CakeRecipe(double flour, double eggs, double milk) {
+    this(flour, flour, eggs, eggs, milk);
+  }
+
+  CakeRecipe(double flour, double eggs, double milk, boolean areVolumes) {
+    this(4.25 * flour, 4.25 * flour, 1.75 * eggs, 1.75 * eggs, 8 * milk);
+  }
+
+  /**
+   * This method checks to see if this cake and another cake have the same
+   * recipe.
+   * @param other:This is the other cake that is being tested.
+   * @return: The method returns true if and only if the recipes have the same
+   *          values.
+   */
+  public boolean sameRecipe(CakeRecipe other) {
+    return (Math.abs(this.flour - other.flour) <= .001)
+        && (Math.abs(this.sugar - other.sugar) <= .001)
+        && (Math.abs(this.eggs - other.eggs) <= .001)
+        && (Math.abs(this.butter - other.butter) <= .001)
+        && (Math.abs(this.milk - other.milk) <= .001);
+  }
+
+}
+
+class ExamplesCakeRecipe {
+
+  CakeRecipe r1 = new CakeRecipe(2, 2, 1, 1, 1);
+  CakeRecipe r2 = new CakeRecipe(1326, 1326, 238, 238, 1088);
+
+  CakeRecipe r3 = new CakeRecipe(312, 136, 136, true);
+
+  // Bad Example
+  // CakeRecipe bad = new CakeRecipe(1, 1, 1, 1, 1);
+
+  boolean testSameRecipe(Tester t) {
+    return t.checkExpect(r1.sameRecipe(r2), false) 
+        && t.checkExpect(r1.sameRecipe(r3), false)
+        && t.checkExpect(r2.sameRecipe(r3), true);
   }
 }
