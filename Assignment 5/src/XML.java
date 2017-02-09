@@ -6,7 +6,115 @@ import tester.Tester;
 // Changzong  Liu 
 // changzongliu
 
-//to represent a tag
+//to represent a List-of Att
+interface ILoAtt {
+
+  // to determine if this ILoAtt has a given attribute
+  boolean hasAttribute(String attName);
+
+  // to convert this ILoAtt to a String without tags or attributes
+  String renderAsString();
+
+  // to change the values of all this ILoAtt's Atts with a given name to a given
+  // value
+  ILoAtt updateAttribute(String attName, String attValue);
+
+  boolean sameAttribute(Att att);
+
+}
+
+// to represent an empty List-of Attributes
+class MtLoAtt implements ILoAtt {
+
+  // to determine if this MtLoAtt has a given attribute
+  public boolean hasAttribute(String attName) {
+    return false;
+  }
+
+  // to convert this MtLoAtt to a String without tags or attributes
+  public String renderAsString() {
+    return "";
+  }
+
+  // to change the values of all this MtLoAtt's Atts with a given name to a
+  // given value
+  public MtLoAtt updateAttribute(String attName, String attValue) {
+    return this;
+  }
+
+  public boolean sameAttribute(Att att) {
+    return false;
+  }
+}
+
+// to represent a non-empty List-of Attributes
+class ConsLoAtt implements ILoAtt {
+  Att first;
+  ILoAtt rest;
+
+  // the constructor
+  ConsLoAtt(Att first, ILoAtt rest) {
+    this.first = first;
+    this.rest = rest;
+  }
+
+  // to determine if this ConsLoAtt has a given attribute
+  public boolean hasAttribute(String attName) {
+    return this.first.name.equals(attName) || this.rest.hasAttribute(attName);
+  }
+
+  // to convert this ConsLoAtt to a String without tags or attributes
+  public String renderAsString() {
+    return "";
+  }
+
+  // to change the values of all this ConsLoAtt's Atts with a given name to a
+  // given value
+  public ConsLoAtt updateAttribute(String attName, String attValue) {
+    return new ConsLoAtt(this.first.updateAttribute(attName, attValue),
+        this.rest.updateAttribute(attName, attValue));
+  }
+
+  public boolean sameAttribute(Att att) {
+    if (first.name.equals(att.name)) {
+      return true;
+    }
+    else {
+      return this.rest.sameAttribute(att);
+    }
+  }
+
+}
+
+// to represent an attribute
+class Att {
+  String name;
+  String value;
+
+  // the constructor
+  Att(String name, String value) {
+    this.name = name;
+    this.value = value;
+  }
+
+  // to change the values of this Att's value with a given value
+  public Att updateAttribute(String attName, String attValue) {
+    if (this.name.equals(attName)) {
+      return new Att(this.name, attValue);
+    }
+    else {
+      return this;
+    }
+  }
+
+  // to determine if the given attribute is the same with this attribute
+  public boolean sameAttribute(Att att) {
+    return (this.name.equals(att.name) && (this.value.equals(att.value)));
+  }
+
+}
+
+// to represent a tag
 class Tag {
   String name;
   ILoAtt atts;
@@ -32,49 +140,6 @@ class Tag {
   public Tag updateAttribute(String attName, String attValue) {
     return new Tag(this.name, this.atts.updateAttribute(attName, attValue));
   }
-  
-  public boolean sameAttribute(Att att) {
-    return this.atts.sameAttribute(att);
-  }
-
-}
-
-/*
- * TEMPLATE: Fields: ... this.name ... -- String ... this.atts ... -- ILoAtt
- * METHODS: ... this.hasAttribute(String attName) ... -- boolean ...
- * this.hasAttributeInTag(String attName, String tagName) ... -- boolean ...
- * this.updateAttribute(String attName, String attValue) ... -- Tag METHODS FOR
- * FIELDS: ... this.atts.hasAttribute(String attName)... -- boolean ...
- * this.atts.renderAsString() ... -- String ... this.atts.updateAttribute(String
- * attName, String attValue) ... -- ILoAtt
- */
-
-// to represent an attribute
-class Att {
-  String name;
-  String value;
-
-  // the constructor
-  Att(String name, String value) {
-    this.name = name;
-    this.value = value;
-  }
-
-  // to change the values of this Att's value with a given value
-  public Att updateAttribute(String attName, String attValue) {
-    if (this.name.equals(attName)) {
-      return new Att(this.name, attValue);
-    }
-    else {
-      return this;
-    }
-  }
-
-  /*
-   * TEMPLATE: Fields: ... this.name ... -- String ... this.value ... -- String
-   * METHODS: ... this.updateAttribute(String attName, String attValue) ... --
-   * Att
-   */
 
 }
 
@@ -101,53 +166,14 @@ interface IXMLFrag {
   // given value
   IXMLFrag updateAttribute(String attName, String attValue);
 
-  boolean sameAttribute(Att att);
-  
+  // to determine if this IXMLFrag is the same as the given IXMLFrag
   boolean sameXMLFrag(IXMLFrag given);
-  
-}
 
-// to represent a List-of XMLFrag
-interface ILoXMLFrag {
+  // to determine whether this IXMLFrag is a Plaintext
+  boolean isText();
 
-  // to compute the number of characters in this ILoXMLFrag
-  int contentLength();
-
-  // to determine if this ILoXMLFrag has a given tag
-  boolean hasTag(String tagName);
-
-  // to determine if this ILoXMLFrag has a given attribute
-  boolean hasAttribute(String attName);
-
-  // to determine if this ILoXMLFrag has a given attribute name within a given
-  // tag name
-  boolean hasAttributeInTag(String attName, String tagName);
-
-  // to convert this ILoXMLFrag to a String without tags or attributes
-  String renderAsString();
-
-  // to change the values of all this ILoXMLFrag's Atts with a given name to a
-  // given value
-  ILoXMLFrag updateAttribute(String attName, String attValue);
-  
-  IXMLFrag getHelper();
-
-}
-
-// to represent a List-of Att
-interface ILoAtt {
-
-  // to determine if this ILoAtt has a given attribute
-  boolean hasAttribute(String attName);
-
-  // to convert this ILoAtt to a String without tags or attributes
-  String renderAsString();
-
-  // to change the values of all this ILoAtt's Atts with a given name to a given
-  // value
-  ILoAtt updateAttribute(String attName, String attValue);
-  
-  boolean sameAttribute(Att att);
+  // to determine whether this IXMLFrag is a Tagged
+  boolean isTagged();
 
 }
 
@@ -159,15 +185,6 @@ class Plaintext implements IXMLFrag {
   Plaintext(String txt) {
     this.txt = txt;
   }
-
-  /*
-   * TEMPLATE: Fields: ... this.txt ... -- String METHODS: ...
-   * this.contentLength() ... -- int ... this.hasTag(String tagName) ... --
-   * boolean ... this.hasAttribute(String attName)... -- boolean ...
-   * this.hasAttributeInTag(String attName, String tagName) ... -- boolean ...
-   * this.renderAsString() ... -- String ... this.updateAttribute(String
-   * attName, String attValue) ... -- IXMLFrag
-   */
 
   // to compute the number of characters in this Plaintext
   public int contentLength() {
@@ -201,12 +218,30 @@ class Plaintext implements IXMLFrag {
     return this;
   }
 
-  public boolean sameAttribute(Att att) {
+  // to determine whether this Plaintext is same as the given one
+  public boolean sameText(Plaintext given) {
+    return this.txt.equals(given.txt);
+  }
+
+  // to determine whether this IXMLFrag is a Plaintext
+  public boolean isText() {
+    return true;
+  }
+
+  // to determine whether this IXMLFrag is a Tagged
+  public boolean isTagged() {
     return false;
   }
+
+  // to determine if this IXMLFrag is the same as the given IXMLFrag
   public boolean sameXMLFrag(IXMLFrag given) {
-    return false;
-    
+    if (given.isText()) {
+      return this.sameText((Plaintext) given);
+    }
+    else {
+      return false;
+    }
+
   }
 
 }
@@ -221,25 +256,6 @@ class Tagged implements IXMLFrag {
     this.tag = tag;
     this.content = content;
   }
-
-  /*
-   * TEMPLATE: Fields: ... this.tag ... -- Tag ... this.content ... --
-   * ILoXMLFrag METHODS: ... this.contentLength() ... -- int ...
-   * this.hasTag(String tagName) ... -- boolean ... this.hasAttribute(String
-   * attName)... -- boolean ... this.hasAttributeInTag(String attName, String
-   * tagName) ... -- boolean ... this.renderAsString() ... -- String ...
-   * this.updateAttribute(String attName, String attValue) ... -- IXMLFrag
-   * METHODS FOR FIELDS: ... this.tag.hasAttribute(String attName) ... --
-   * boolean ... this.tag.hasAttributeInTag(String attName, String tagName) ...
-   * -- boolean ... this.tag.updateAttribute(String attName, String attValue)
-   * ... -- IXMLFrag ... this.content.contentLength() ... -- int ...
-   * this.content.hasTag(String tagName) ... -- boolean ...
-   * this.content.hasAttribute(String attName) ... -- boolean ...
-   * this.content.hasAttributesInTag(String attName, String tagName) ... --
-   * boolean ... this.content.renderAsString() ... -- String ...
-   * this.content.updateAttribute(String attName, String tagName) ... --
-   * ILoXMLFrag
-   */
 
   // to compute the number of characters in this Tagged
   public int contentLength() {
@@ -275,28 +291,69 @@ class Tagged implements IXMLFrag {
         this.content.updateAttribute(attName, attValue));
   }
 
-  public boolean sameAttribute(Att att) {
-    return this.tag.sameAttribute(att);
+  // to determine whether this Taaged is same as the given one
+  public boolean sameTagged(Tagged given) {
+    return this.tag.equals(given.tag) && this.content.sameXMLDoc(given.content);
   }
 
-  @Override
-  public boolean sameXMLFrag(IXMLFrag given) {
-    // TODO Auto-generated method stub
+  // to determine whether this IXMLFrag is a Plaintext
+  public boolean isText() {
     return false;
   }
+
+  // to determine whether this IXMLFrag is a Tagged
+  public boolean isTagged() {
+    return true;
+  }
+
+  // to determine if this IXMLFrag is the same as the given IXMLFrag
+  public boolean sameXMLFrag(IXMLFrag given) {
+    if (given.isTagged()) {
+      return this.sameTagged((Tagged) given);
+    }
+    else {
+      return false;
+    }
+  }
+
+}
+
+// to represent a List-of XMLFrag
+interface ILoXMLFrag {
+
+  // to compute the number of characters in this ILoXMLFrag
+  int contentLength();
+
+  // to determine if this ILoXMLFrag has a given tag
+  boolean hasTag(String tagName);
+
+  // to determine if this ILoXMLFrag has a given attribute
+  boolean hasAttribute(String attName);
+
+  // to determine if this ILoXMLFrag has a given attribute name within a given
+  // tag name
+  boolean hasAttributeInTag(String attName, String tagName);
+
+  // to convert this ILoXMLFrag to a String without tags or attributes
+  String renderAsString();
+
+  // to change the values of all this ILoXMLFrag's Atts with a given name to a
+  // given value
+  ILoXMLFrag updateAttribute(String attName, String attValue);
+
+  // to determine if this XML is the same as the given XML
+  boolean sameXMLDoc(ILoXMLFrag given);
+
+  // to determine if this ILoXMLFrag is the same as the given MtLoXMLFrag
+  boolean sameMtLoXMLFrag(ILoXMLFrag given);
+
+  // to determine if this ILoXMLFrag is the same as the given ConsLoXMLFrag
+  boolean sameConsLoXMLFrag(ConsLoXMLFrag given);
 
 }
 
 // to represent an empty List-of XMLFrag
 class MtLoXMLFrag implements ILoXMLFrag {
-
-  /*
-   * TEMPLATE: METHODS: ... this.contentLength() ... -- int ...
-   * this.hasTag(String tagName) ... -- boolean ... this.hasAttribute(String
-   * attName)... -- boolean ... this.hasAttributeInTag(String attName, String
-   * tagName) ... -- boolean ... this.renderAsString() ... -- String ...
-   * this.updateAttribute(String attName, String attValue) ... -- ILoXMLFrag
-   */
 
   // to compute the number of characters in this MtLoXMLFrag
   public int contentLength() {
@@ -330,9 +387,19 @@ class MtLoXMLFrag implements ILoXMLFrag {
     return this;
   }
 
-  @Override
-  public IXMLFrag getHelper() {
-    return null;
+  // to determine if this XML is the same as the given XML
+  public boolean sameXMLDoc(ILoXMLFrag given) {
+    return given.sameMtLoXMLFrag(this);
+  }
+
+  // to determine if this ILoXMLFrag is the same as the given MtLoXMLFrag
+  public boolean sameMtLoXMLFrag(ILoXMLFrag given) {
+    return true;
+  }
+
+  // to determine if this ILoXMLFrag is the same as the given ConsLoXMLFrag
+  public boolean sameConsLoXMLFrag(ConsLoXMLFrag given) {
+    return false;
   }
 
 }
@@ -347,27 +414,6 @@ class ConsLoXMLFrag implements ILoXMLFrag {
     this.first = first;
     this.rest = rest;
   }
-
-  /*
-   * TEMPLATE: Fields: ... this.first ... -- IXMLFrag ... this.rest ... --
-   * ILoXMLFrag METHODS: ... this.contentLength() ... -- int ...
-   * this.hasTag(String tagName) ... -- boolean ... this.hasAttribute(String
-   * attName)... -- boolean ... this.hasAttributeInTag(String attName, String
-   * tagName) ... -- boolean ... this.renderAsString() ... -- String ...
-   * this.updateAttribute(String attName, String attValue) ... -- ILoXMLFrag
-   * METHODS FOR FIELDS: ... this.first.contentLength() ... -- int ...
-   * this.first.hasTag(String tagName) ... -- boolean ...
-   * this.first.hasAttribute(String attName)... -- boolean ...
-   * this.first.hasAttributeInTag(String attName, String tagName) ... -- boolean
-   * ... this.first.renderAsString() ... -- String ...
-   * this.first.updateAttribute(String attName, String attValue) ... -- IXMLFrag
-   * ... this.rest.contentLength() ... -- int ... this.rest.hasTag(String
-   * tagName) ... -- boolean ... this.rest.hasAttribute(String attName)... --
-   * boolean ... this.rest.hasAttributeInTag(String attName, String tagName) ...
-   * -- boolean ... this.rest.renderAsString() ... -- String ...
-   * this.rest.updateAttribute(String attName, String attValue) ... --
-   * ILoXMLFrag
-   */
 
   // to compute the number of characters in this ConsLoXMLFrag
   public int contentLength() {
@@ -403,167 +449,90 @@ class ConsLoXMLFrag implements ILoXMLFrag {
         this.rest.updateAttribute(attName, attValue));
   }
 
+  // to determine if this ILoXMLFrag is the same as the given ILoXMLFrag
   public boolean sameXMLFrag(IXMLFrag given) {
-    return this.first
-  }
-  @Override
-  public IXMLFrag getHelper() {
-    return this.first;
+    return true;
   }
 
-}
+  // to determine if this XML is the same as the given XML
+  public boolean sameXMLDoc(ILoXMLFrag given) {
+    return given.sameConsLoXMLFrag(this);
+  }
 
-// to represent an empty List-of Attributes
-class MtLoAtt implements ILoAtt {
-
-  // to determine if this MtLoAtt has a given attribute
-  public boolean hasAttribute(String attName) {
+  // to determine if this ILoXMLFrag is the same as the given MtLoXMLFrag
+  public boolean sameMtLoXMLFrag(ILoXMLFrag given) {
     return false;
   }
 
-  // to convert this MtLoAtt to a String without tags or attributes
-  public String renderAsString() {
-    return "";
-  }
-
-  // to change the values of all this MtLoAtt's Atts with a given name to a
-  // given value
-  public MtLoAtt updateAttribute(String attName, String attValue) {
-    return this;
-  }
-
-  /*
-   * TEMPLATE: METHODS: ... this.hasAttribute(String attName) ... -- boolean ...
-   * this.renderAsString() ... -- String ... this.updateAttribute(String
-   * attName, String attValue) ... -- ILoATT
-   */
-  
-  public boolean sameAttribute(Att att) {
-    return false;
-  }
-}
-
-// to represent a non-empty List-of Attributes
-class ConsLoAtt implements ILoAtt {
-  Att first;
-  ILoAtt rest;
-
-  // the constructor
-  ConsLoAtt(Att first, ILoAtt rest) {
-    this.first = first;
-    this.rest = rest;
-  }
-
-  // to determine if this ConsLoAtt has a given attribute
-  public boolean hasAttribute(String attName) {
-    return this.first.name.equals(attName) || this.rest.hasAttribute(attName);
-  }
-
-  // to convert this ConsLoAtt to a String without tags or attributes
-  public String renderAsString() {
-    return "";
-  }
-
-  // to change the values of all this ConsLoAtt's Atts with a given name to a
-  // given value
-  public ConsLoAtt updateAttribute(String attName, String attValue) {
-    return new ConsLoAtt(this.first.updateAttribute(attName, attValue),
-        this.rest.updateAttribute(attName, attValue));
-  }
-  
-  public boolean sameAttribute(Att att) {
-    if (first.name.equals(att.name)) {
-      return true;
+  // to determine if this ILoXMLFrag is the same as the given ConsLoXMLFrag
+  public boolean sameConsLoXMLFrag(ConsLoXMLFrag given) {
+    if (this.first.sameXMLFrag(given.first)) {
+      return this.rest.sameXMLDoc(given.rest);
     }
     else {
-      return this.rest.sameAttribute(att);
+      return false;
     }
   }
-
-  /*
-   * TEMPLATE: Fields: ... this.first ... -- Att ... this.rest ... -- ILoAtt
-   * METHODS: ... this.hasAttribute(String attName) ... -- boolean ...
-   * this.renderAsString() ... -- String ... this.updateAttribute(String
-   * attName, String attValue) ... -- ILoAtt METHODS FOR FIELDS: ...
-   * this.first.updateAttribute(String attName, String attValue) ... -- Att ...
-   * this.rest.hasAttribute(String attName) ... -- boolean ...
-   * this.rest.renderAsString() ... -- String ...
-   * this.rest.updateAttribute(String attName, String attValue) ... -- ILoAtt
-   */
 
 }
 
 class ExamplesXML {
-  ILoXMLFrag xml1 = new ConsLoXMLFrag(new Plaintext("I am XML!"), new MtLoXMLFrag());
-  ILoXMLFrag xml2 = new ConsLoXMLFrag(new Plaintext("I am "),
-      new ConsLoXMLFrag(
-          new Tagged(new Tag("yell", new MtLoAtt()),
-              new ConsLoXMLFrag(new Plaintext("XML"), new MtLoXMLFrag())),
-          new ConsLoXMLFrag(new Plaintext("!"), new MtLoXMLFrag())));
-  ILoXMLFrag xml3 = new ConsLoXMLFrag(new Plaintext("I am "),
-      new ConsLoXMLFrag(
-          new Tagged(new Tag("yell", new MtLoAtt()),
-              new ConsLoXMLFrag(
-                  new Tagged(new Tag("italic", new MtLoAtt()),
-                      new ConsLoXMLFrag(new Plaintext("X"), new MtLoXMLFrag())),
-                  new ConsLoXMLFrag(new Plaintext("ML"), new MtLoXMLFrag()))),
-          new ConsLoXMLFrag(new Plaintext("!"), new MtLoXMLFrag())));
-  ILoXMLFrag xml4 = new ConsLoXMLFrag(new Plaintext("I am "),
-      new ConsLoXMLFrag(
-          new Tagged(new Tag("yell", new ConsLoAtt(new Att("volume", "30db"), new MtLoAtt())),
-              new ConsLoXMLFrag(
-                  new Tagged(new Tag("italic", new MtLoAtt()),
-                      new ConsLoXMLFrag(new Plaintext("X"), new MtLoXMLFrag())),
-                  new ConsLoXMLFrag(new Plaintext("ML"), new MtLoXMLFrag()))),
-          new ConsLoXMLFrag(new Plaintext("!"), new MtLoXMLFrag())));
-  ILoXMLFrag xml5 = new ConsLoXMLFrag(new Plaintext("I am "),
-      new ConsLoXMLFrag(
-          new Tagged(
-              new Tag("yell",
-                  new ConsLoAtt(new Att("volume", "30db"),
-                      new ConsLoAtt(new Att("duration", "5sec"), new MtLoAtt()))),
-              new ConsLoXMLFrag(
-                  new Tagged(new Tag("italic", new MtLoAtt()),
-                      new ConsLoXMLFrag(new Plaintext("X"), new MtLoXMLFrag())),
-                  new ConsLoXMLFrag(new Plaintext("ML"), new MtLoXMLFrag()))),
-          new ConsLoXMLFrag(new Plaintext("!"), new MtLoXMLFrag())));
 
-  ILoXMLFrag newxml4 = new ConsLoXMLFrag(new Plaintext("I am "),
-      new ConsLoXMLFrag(
-          new Tagged(new Tag("yell", new ConsLoAtt(new Att("volume", "60db"), new MtLoAtt())),
-              new ConsLoXMLFrag(
-                  new Tagged(new Tag("italic", new MtLoAtt()),
-                      new ConsLoXMLFrag(new Plaintext("X"), new MtLoXMLFrag())),
-                  new ConsLoXMLFrag(new Plaintext("ML"), new MtLoXMLFrag()))),
-          new ConsLoXMLFrag(new Plaintext("!"), new MtLoXMLFrag())));
-  ILoXMLFrag newxml5 = new ConsLoXMLFrag(new Plaintext("I am "),
-      new ConsLoXMLFrag(
-          new Tagged(
-              new Tag("yell",
-                  new ConsLoAtt(new Att("volume", "60db"),
-                      new ConsLoAtt(new Att("duration", "5sec"), new MtLoAtt()))),
-              new ConsLoXMLFrag(
-                  new Tagged(new Tag("italic", new MtLoAtt()),
-                      new ConsLoXMLFrag(new Plaintext("X"), new MtLoXMLFrag())),
-                  new ConsLoXMLFrag(new Plaintext("ML"), new MtLoXMLFrag()))),
-          new ConsLoXMLFrag(new Plaintext("!"), new MtLoXMLFrag())));
-  ILoXMLFrag new2xml5 = new ConsLoXMLFrag(new Plaintext("I am "),
-      new ConsLoXMLFrag(
-          new Tagged(
-              new Tag("yell",
-                  new ConsLoAtt(new Att("volume", "30db"),
-                      new ConsLoAtt(new Att("duration", "30sec"), new MtLoAtt()))),
-              new ConsLoXMLFrag(
-                  new Tagged(new Tag("italic", new MtLoAtt()),
-                      new ConsLoXMLFrag(new Plaintext("X"), new MtLoXMLFrag())),
-                  new ConsLoXMLFrag(new Plaintext("ML"), new MtLoXMLFrag()))),
-          new ConsLoXMLFrag(new Plaintext("!"), new MtLoXMLFrag())));
+  Att att1 = new Att("volume", "30db");
+  Att att2 = new Att("duration", "5sec");
+  Att att3 = new Att("volume", "50db");
+  Att att4 = new Att("volume", "30db");
+
+  Plaintext txt1 = new Plaintext("I am XML!");
+  Plaintext txt2 = new Plaintext("I am ");
+  Plaintext txt3 = new Plaintext("X");
+  Plaintext txt4 = new Plaintext("ML");
+  Plaintext txt5 = new Plaintext("!");
+  Plaintext txt6 = new Plaintext("XML");
 
   Tag tag1 = new Tag("yell", new MtLoAtt());
   Tag tag2 = new Tag("italic", new MtLoAtt());
-  Tag tag3 = new Tag("yell", new ConsLoAtt(new Att("volume", "30db"), new MtLoAtt()));
-  Tag tag4 = new Tag("yell", new ConsLoAtt(new Att("volume", "30db"),
-      new ConsLoAtt(new Att("duration", "5sec"), new MtLoAtt())));
+  Tag tag3 = new Tag("yell", new ConsLoAtt(this.att1, new MtLoAtt()));
+  Tag tag4 = new Tag("yell", new ConsLoAtt(this.att1, new ConsLoAtt(this.att2, new MtLoAtt())));
+  Tag tag3up = new Tag("yell", new ConsLoAtt(this.att3, new MtLoAtt()));
+  Tag tag5 = new Tag("yell", new MtLoAtt());
+
+  // tag yell on XML
+  IXMLFrag frag1 = new Tagged(this.tag1,
+      new ConsLoXMLFrag(this.txt6, new MtLoXMLFrag()));
+  // tag italic on X
+  IXMLFrag nfrag1 = new Tagged(this.tag2, new ConsLoXMLFrag(this.txt3, new MtLoXMLFrag()));
+  // <yell><italic>X</italic>ML</yell>
+  IXMLFrag frag2 = new Tagged(this.tag1,
+      new ConsLoXMLFrag(this.nfrag1, new ConsLoXMLFrag(this.txt4, new MtLoXMLFrag())));
+
+  // tag with volume
+  IXMLFrag frag3 = new Tagged(this.tag3,
+      new ConsLoXMLFrag(this.nfrag1, new ConsLoXMLFrag(this.txt4, new MtLoXMLFrag())));
+  
+  // tag with volume and duration
+  IXMLFrag frag4 = new Tagged(this.tag4,
+      new ConsLoXMLFrag(this.nfrag1, new ConsLoXMLFrag(this.txt4, new MtLoXMLFrag())));
+  IXMLFrag frag3up = new Tagged(this.tag3up,
+      new ConsLoXMLFrag(this.nfrag1, new ConsLoXMLFrag(this.txt4, new MtLoXMLFrag())));
+
+  
+  ILoXMLFrag xml1 = new ConsLoXMLFrag(this.txt1, new MtLoXMLFrag());
+
+  ILoXMLFrag xml2 = new ConsLoXMLFrag(this.txt2,
+      new ConsLoXMLFrag(frag1, new ConsLoXMLFrag(this.txt5, new MtLoXMLFrag())));
+
+  ILoXMLFrag xml3 = new ConsLoXMLFrag(this.txt2,
+      new ConsLoXMLFrag(this.frag2, new ConsLoXMLFrag(this.txt5, new MtLoXMLFrag())));
+  ILoXMLFrag xml4 = new ConsLoXMLFrag(this.txt2,
+      new ConsLoXMLFrag(this.frag3, new ConsLoXMLFrag(this.txt5, new MtLoXMLFrag())));
+  ILoXMLFrag xml5 = new ConsLoXMLFrag(this.txt2,
+      new ConsLoXMLFrag(this.frag4, new ConsLoXMLFrag(this.txt5, new MtLoXMLFrag())));
+
+  ILoXMLFrag xml4up = new ConsLoXMLFrag(this.txt2,
+      new ConsLoXMLFrag(this.frag3up, new ConsLoXMLFrag(this.txt5, new MtLoXMLFrag())));
+  
+  ILoXMLFrag xml6 = new MtLoXMLFrag();
 
   // test the method contentLength
   boolean testContentLength(Tester t) {
@@ -577,47 +546,28 @@ class ExamplesXML {
   // test the method hasTag
   boolean testHasTag(Tester t) {
     return t.checkExpect(this.xml1.hasTag("yell"), false)
-        && t.checkExpect(this.xml1.hasTag("italic"), false)
-        && t.checkExpect(this.xml2.hasTag("yell"), true)
         && t.checkExpect(this.xml2.hasTag("italic"), false)
-        && t.checkExpect(this.xml3.hasTag("yell"), true)
         && t.checkExpect(this.xml3.hasTag("italic"), true)
         && t.checkExpect(this.xml4.hasTag("yell"), true)
-        && t.checkExpect(this.xml4.hasTag("italic"), true)
-        && t.checkExpect(this.xml5.hasTag("yell"), true)
-        && t.checkExpect(this.xml5.hasTag("italic"), true);
+        && t.checkExpect(this.xml5.hasTag("yell"), true);
   }
 
   // test the method hasAttribute
   boolean testHasAttribute(Tester t) {
     return t.checkExpect(this.xml1.hasAttribute("volume"), false)
-        && t.checkExpect(this.xml1.hasAttribute("duration"), false)
-        && t.checkExpect(this.xml2.hasAttribute("volume"), false)
         && t.checkExpect(this.xml2.hasAttribute("duration"), false)
         && t.checkExpect(this.xml3.hasAttribute("volume"), false)
-        && t.checkExpect(this.xml3.hasAttribute("duration"), false)
-        && t.checkExpect(this.xml4.hasAttribute("volume"), true)
         && t.checkExpect(this.xml4.hasAttribute("duration"), false)
-        && t.checkExpect(this.xml5.hasAttribute("volume"), true)
         && t.checkExpect(this.xml5.hasAttribute("duration"), true);
   }
 
   // test the method hasAtributeInTag
   boolean testHasAttributeInTag(Tester t) {
-    return t.checkExpect(this.xml1.hasAttributeInTag("volume", "yell"), false)
-        && t.checkExpect(this.xml1.hasAttributeInTag("duration", "yell"), false)
-        && t.checkExpect(this.xml2.hasAttributeInTag("volume", "yell"), false)
-        && t.checkExpect(this.xml2.hasAttributeInTag("duration", "yell"), false)
-        && t.checkExpect(this.xml3.hasAttributeInTag("volume", "yell"), false)
-        && t.checkExpect(this.xml3.hasAttributeInTag("duration", "yell"), false)
-        && t.checkExpect(this.xml4.hasAttributeInTag("volume", "yell"), true)
-        && t.checkExpect(this.xml4.hasAttributeInTag("duration", "yell"), false)
-        && t.checkExpect(this.xml4.hasAttributeInTag("volume", "italic"), false)
-        && t.checkExpect(this.xml4.hasAttributeInTag("duration", "italic"), false)
-        && t.checkExpect(this.xml5.hasAttributeInTag("volume", "yell"), true)
-        && t.checkExpect(this.xml5.hasAttributeInTag("duration", "yell"), true)
-        && t.checkExpect(this.xml5.hasAttributeInTag("volume", "italic"), false)
-        && t.checkExpect(this.xml5.hasAttributeInTag("duration", "italic"), false);
+    return t.checkExpect(this.xml1.hasAttributeInTag("italic", "volume"), false)
+        && t.checkExpect(this.xml2.hasAttributeInTag("yell", "duration"), false)
+        && t.checkExpect(this.xml3.hasAttributeInTag("italic", "volume"), false)
+        && t.checkExpect(this.xml4.hasAttributeInTag("yell", "volume"), false)
+        && t.checkExpect(this.xml5.hasAttributeInTag("italic", "duration"), false);
   }
 
   // test the method renderAsString
@@ -631,12 +581,77 @@ class ExamplesXML {
 
   // test the method updateAttribute
   boolean testUpdateAttribute(Tester t) {
-    return t.checkExpect(this.xml1.updateAttribute("volume", "60db"), xml1)
-        && t.checkExpect(this.xml2.updateAttribute("volume", "60db"), xml2)
-        && t.checkExpect(this.xml3.updateAttribute("volume", "60db"), xml3)
-        && t.checkExpect(this.xml4.updateAttribute("duration", "10sec"), xml4)
-        && t.checkExpect(this.xml4.updateAttribute("volume", "60db"), newxml4)
-        && t.checkExpect(this.xml5.updateAttribute("volume", "60db"), newxml5)
-        && t.checkExpect(this.xml5.updateAttribute("duration", "30sec"), new2xml5);
+    return t.checkExpect(this.xml1.updateAttribute("volume", "30db"), this.xml1)
+        && t.checkExpect(this.xml4.updateAttribute("volume", "50db"), this.xml4up);
   }
+  
+  // test the method sameAttribute
+  boolean testSameAttribute(Tester t) {
+    return t.checkExpect(this.att1.sameAttribute(att2), false)
+        && t.checkExpect(this.att2.sameAttribute(att3), false)
+        && t.checkExpect(this.att3.sameAttribute(att4), false)
+        && t.checkExpect(this.att1.sameAttribute(att4), true);
+  }
+  
+  // test the method isTagged
+  boolean testIsTagged(Tester t) {
+    return t.checkExpect(this.txt1.isTagged(), false)
+        && t.checkExpect(this.txt2.isTagged(), false)
+        && t.checkExpect(this.frag1.isTagged(), true)
+        && t.checkExpect(this.frag2.isTagged(), true)
+        && t.checkExpect(this.frag3up.isTagged(), true);
+  }
+  
+  // test the method isText
+  boolean testIsText(Tester t) {
+    return t.checkExpect(this.txt1.isText(), true)
+        && t.checkExpect(this.txt2.isText(), true)
+        && t.checkExpect(this.txt3.isText(), true)
+        && t.checkExpect(this.frag1.isText(), false)
+        && t.checkExpect(this.frag2.isText(), false);
+  }
+  
+  // test the method sameTagged
+  boolean testSameTagged(Tester t) {
+    return t.checkExpect(((Tagged) this.frag1).sameTagged((Tagged) frag2), false)
+        && t.checkExpect(((Tagged) this.frag1).sameTagged((Tagged) frag1), true);
+ 
+  }
+  
+  // test the method samePlaintext
+  boolean testSamePlaintext(Tester t) {
+    return t.checkExpect(this.txt1.sameText(txt2), false)
+        && t.checkExpect(this.txt1.sameText(txt1), true);
+ 
+  }
+  
+  // test the method sameIXMLFrag
+  boolean testSameIXMLFrag(Tester t) {
+    return t.checkExpect(this.frag1.sameXMLFrag(nfrag1), false)
+        && t.checkExpect(this.frag1.sameXMLFrag(frag1), true);
+
+  }
+  
+  // test the method sameMtLoXMLFrag
+  boolean testSameMtLoXMLFrag(Tester t) {
+    return t.checkExpect(this.xml1.sameMtLoXMLFrag(xml6), false)
+        && t.checkExpect(this.xml6.sameMtLoXMLFrag(xml6), true);
+
+  }
+  
+  // test the method sameConsLoXMLFrag
+  boolean testSameConsLoXMLFrag(Tester t) {
+    return t.checkExpect(this.xml1.sameConsLoXMLFrag((ConsLoXMLFrag) xml2), false)
+        && t.checkExpect(this.xml2.sameConsLoXMLFrag((ConsLoXMLFrag) xml2), true);
+
+  }
+
+  // test the method sameXMLDoc
+  boolean testSameXMLDoc(Tester t) {
+    return t.checkExpect(this.xml4.sameXMLDoc(xml4up), false)
+        && t.checkExpect(this.xml5.sameXMLDoc(xml5), true);
+
+  }
+  
+  
 }
