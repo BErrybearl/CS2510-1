@@ -54,12 +54,6 @@ class Fish {
       return this;
   }
 
-  // fish is outside the bound or not
-  public boolean ousideBound(int width, int height) {
-    return this.center.x < 0 || this.center.x > width || this.center.y < 0
-        || this.center.y > height;
-  }
-
   public boolean canEat(OtherFish given) {
     if ((this.radius > given.radius) && (this.distance(given) <= this.radius + given.radius)) {
       return true;
