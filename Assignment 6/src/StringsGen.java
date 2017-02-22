@@ -156,9 +156,7 @@ class MtList<T> implements IList<T> {
     }
   }
 
-  @Override
   public boolean sameList(IList<T> given) {
-    // TODO Auto-generated method stub
     return false;
   }
 }
