@@ -36,7 +36,7 @@ class Instructor {
     this.name = name;
     this.courses = new MtList<Course>();
   }
-  
+
   // add the given Course to this Instructor's courses list
   public void addCourse(Course course) {
     this.courses = new ConsList<Course>(course, this.courses);
@@ -183,52 +183,73 @@ class SameStudent implements IComparator<Student> {
 // represent examples of registrar
 class ExamplesRegistrar {
   // students
-  Student s1 = new Student("Alice", 1);
-  Student s2 = new Student("Bob", 2);
-  Student s3 = new Student("David", 3);
-  Student s4 = new Student("Tippsie", 4);
-  Student s5 = new Student("Daniel", 5);
+  Student s1;
+  Student s2;
+  Student s3;
+  Student s4;
+  Student s5;
 
   // lists of students
-  IList<Student> mts = new MtList<Student>();
-  IList<Student> ls1 = new ConsList<Student>(s1, new ConsList<Student>(s2, mts));
-  IList<Student> ls2 = new ConsList<Student>(s1,
-      new ConsList<Student>(s2, new ConsList<Student>(s3, mts)));
-  IList<Student> ls3 = new ConsList<Student>(s1, new ConsList<Student>(s2,
-      new ConsList<Student>(s3, new ConsList<Student>(s4, new ConsList<Student>(s5, mts)))));
-  IList<Student> ls4 = new ConsList<Student>(s3,
-      new ConsList<Student>(s2, new ConsList<Student>(s1, mts)));
-
+  IList<Student> mts;
+  IList<Student> ls1;
+  IList<Student> ls2;
+  IList<Student> ls3;
+  IList<Student> ls4;
   // instructors
-  Instructor i1 = new Instructor("Kevin");
-  Instructor i2 = new Instructor("Ben");
+  Instructor i1;
+  Instructor i2;
 
   // courses
-  Course c1 = new Course("fundies1", i1);
-  Course c2 = new Course("fundies2", i2);
-  Course c3 = new Course("GameDesign", i1);
-  Course c4 = new Course("Math", i2);
+  Course c1;
+  Course c2;
+  Course c3;
+  Course c4;
 
   // lists of courses
-  IList<Course> mtc = new MtList<Course>();
-  IList<Course> lc1 = new ConsList<Course>(c1, new ConsList<Course>(c2, mtc));
-  IList<Course> lc2 = new ConsList<Course>(c1, new ConsList<Course>(c3, mtc));
-  IList<Course> lc3 = new ConsList<Course>(c1,
-      new ConsList<Course>(c2, new ConsList<Course>(c3, new ConsList<Course>(c4, mtc))));
-  IList<Course> lc4 = new ConsList<Course>(c1,
-      new ConsList<Course>(c2, new ConsList<Course>(c3, mtc)));
-  IList<Course> lc5 = new ConsList<Course>(c3, new ConsList<Course>(c4, mtc));
+  IList<Course> mtc;
+  IList<Course> lc1;
+  IList<Course> lc2;
+  IList<Course> lc3;
+  IList<Course> lc4;
+  IList<Course> lc5;
 
   // enroll all student in courses
   void initialize() {
 
-    // Kevin teches fundies1 and fundies2
-    i1.addCourse(c2);
-    i1.addCourse(c1);
+    // students
+    s1 = new Student("Alice", 1);
+    s2 = new Student("Bob", 2);
+    s3 = new Student("David", 3);
+    s4 = new Student("Tippsie", 4);
+    s5 = new Student("Daniel", 5);
 
-    // Ben teches GameDesign and Math
-    i2.addCourse(c4);
-    i2.addCourse(c3);
+    mts = new MtList<Student>();
+    ls1 = new ConsList<Student>(s1, new ConsList<Student>(s2, mts));
+    ls2 = new ConsList<Student>(s1, new ConsList<Student>(s2, new ConsList<Student>(s3, mts)));
+    ls3 = new ConsList<Student>(s1, new ConsList<Student>(s2,
+        new ConsList<Student>(s3, new ConsList<Student>(s4, new ConsList<Student>(s5, mts)))));
+    ls4 = new ConsList<Student>(s3, new ConsList<Student>(s2, new ConsList<Student>(s1, mts)));
+
+    i1 = new Instructor("Kevin");
+    i2 = new Instructor("Ben");
+
+    c1 = new Course("fundies1", i1);
+    c2 = new Course("fundies2", i2);
+    c3 = new Course("GameDesign", i1);
+    c4 = new Course("Math", i2);
+
+    mtc = new MtList<Course>();
+    lc1 = new ConsList<Course>(c1, new ConsList<Course>(c2, mtc));
+    lc2 = new ConsList<Course>(c1, new ConsList<Course>(c3, mtc));
+    lc3 = new ConsList<Course>(c1,
+        new ConsList<Course>(c2, new ConsList<Course>(c3, new ConsList<Course>(c4, mtc))));
+    lc4 = new ConsList<Course>(c2, new ConsList<Course>(c3, new ConsList<Course>(c1, mtc)));
+    lc5 = new ConsList<Course>(c3, new ConsList<Course>(c4, mtc));
+    // Kevin teaches fundis1, fundies2, GameDesign
+    i1.addCourse(c2);
+
+    // Ben teaches fundies1, GameDesign and Math
+    i2.addCourse(c1);
 
     // Alice took 3 courses
     s1.enroll(c3);
@@ -250,25 +271,20 @@ class ExamplesRegistrar {
 
   // test the method enroll
   void testEnroll(Tester t) {
-    this.s1.courses = mtc;
-    this.c1.students = mts;
-    this.i1.courses = mtc;
-
-    t.checkExpect(s1.courses, mtc);
-    t.checkExpect(c1.students, mts);
-    t.checkExpect(i1.courses, mtc);
-
-    
-     initialize();
-     t.checkExpect(c1.students.include(new SameStudent(), s1), true);
+    initialize();
+    t.checkExpect(c1.students.include(new SameStudent(), s1), true);
+    t.checkExpect(c1.students.include(new SameStudent(), s5), false);
+    t.checkExpect(c2.students.include(new SameStudent(), s2), true);
+    t.checkExpect(c4.students.include(new SameStudent(), s3), false);
   }
 
   // test the classmates method
   void testClassmates(Tester t) {
     initialize();
     t.checkExpect(s1.classmates(s5), false);
-    t.checkExpect(s2.classmates(s1), true);
     t.checkExpect(s3.classmates(s4), false);
+    t.checkExpect(s1.classmates(s2), true);
+    t.checkExpect(s1.classmates(s3), true);
   }
 
   // test the method count
@@ -303,5 +319,15 @@ class ExamplesRegistrar {
     t.checkExpect(ls2.include(new SameStudent(), s5), false);
     t.checkExpect(mts.include(new SameStudent(), s1), false);
     t.checkExpect(ls2.include(new SameStudent(), s4), false);
+  }
+
+  void testAddCourse(Tester t) {
+    initialize();
+    t.checkExpect(i1.courses, lc4);
+  }
+
+  void testEnrollHelper(Tester t) {
+    initialize();
+    t.checkExpect(c1.students, ls4);
   }
 }
